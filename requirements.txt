@@ -1,0 +1,13 @@
+
+fastapi==0.162.0
+uvicorn[standard]==0.54.0
+sqlalchemy==2.1.8
+psycopg2-binary==2.9.13
+python-dotenv==1.2.4
+pydantic==2.14.3
+
+# Data processing and machine learning
+pandas==3.1.1
+numpy==2.5.4
+scikit-learn==1.9.1
+scipy==1.18.1
