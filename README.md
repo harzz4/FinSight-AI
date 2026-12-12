@@ -8,12 +8,32 @@
 <p align="center">
   <img alt="React" src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" />
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" />
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI- Python-009688?logo=fastapi&logoColor=white" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white" />
   <img alt="Python" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" />
   <img alt="Database" src="https://img.shields.io/badge/Database-PostgreSQL%20%7C%20SQLite-4169E1?logo=postgresql&logoColor=white" />
 </p>
 
 FinSight AI is a full-stack personal finance management application built with **React, FastAPI, and SQLAlchemy**. It helps users record income and expenses, monitor their monthly budget, explore spending patterns, and view machine-learning-generated financial insights.
+
+---
+
+## Screenshots
+
+The following screenshots show the main application pages.
+
+| Dashboard | Transactions |
+|---|---|
+| ![FinSight AI Dashboard](screenshots/dashboard.webp) | ![FinSight AI Transactions](screenshots/transactions.webp) |
+
+| Budget | Analytics |
+|---|---|
+| ![FinSight AI Budget](screenshots/budget.webp) | ![FinSight AI Analytics](screenshots/analytics.webp) |
+
+<p align="center">
+  <img src="screenshots/ai-assistant.webp" alt="FinSight AI Assistant" width="80%" />
+  <br/>
+  <em>FinSight AI Assistant</em>
+</p>
 
 ---
 
@@ -95,43 +115,80 @@ In production, the FastAPI service can serve the built React application and API
 
 ## Getting started
 
+Follow these steps to run FinSight AI locally. You will run the backend and frontend in **two separate terminals**.
+
 ### Prerequisites
 
-Install the following:
+Install these tools:
 
-- Python 3.12 or later
-- Node.js 20.19+ or 22.12+
-- npm
-- Git
+- **Git**
+- **Python 3.12**
+- **Node.js 20.19+ or 22.12+** (npm is included with Node.js)
+- **Visual Studio Code** (recommended)
+
+Check that Python and Node.js are available:
+
+```bash
+py --version
+node --version
+npm --version
+```
 
 ### 1. Clone the repository
+
+Open a terminal (or VS Code terminal) and run:
 
 ```bash
 git clone https://github.com/harzz4/FinSight-AI.git
 cd FinSight-AI
 ```
 
-### 2. Create and activate a Python virtual environment
-
-**Windows PowerShell:**
-
-```powershell
-py -3.12 -m venv backend\venv
-.\backend\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-**macOS / Linux:**
+To open the project in VS Code:
 
 ```bash
-python3.12 -m venv backend/venv
-source backend/venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+code .
 ```
 
-### 3. Install frontend dependencies
+### 2. Create a Python virtual environment
+
+Run this command from the project root:
+
+**Windows PowerShell**
+```powershell
+py -3.12 -m venv backend\venv
+```
+
+**macOS / Linux**
+```bash
+python3.12 -m venv backend/venv
+```
+
+### 3. Activate the environment and install backend dependencies
+
+**Windows PowerShell**
+```powershell
+.\backend\venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+If PowerShell blocks environment activation, run this once in that terminal, then activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\backend\venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+```bash
+source backend/venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 4. Install frontend dependencies
+
+From the project root, run:
 
 ```bash
 cd frontend
@@ -139,62 +196,59 @@ npm ci
 cd ..
 ```
 
-### 4. Configure the backend (optional)
+### 5. Start the backend (Terminal 1)
 
-Copy the example environment file:
+Open the first terminal at the project root. Activate the virtual environment if it is not already active.
 
-**Windows PowerShell:**
-
+**Windows PowerShell**
 ```powershell
-Copy-Item backend/.env.example backend/.env
+.\backend\venv\Scripts\Activate.ps1
+cd backend
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-**macOS / Linux:**
-
+**macOS / Linux**
 ```bash
-cp backend/.env.example backend/.env
+source backend/venv/bin/activate
+cd backend
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-You can leave the values blank to use the default local SQLite database. To use PostgreSQL, set `DATABASE_URL` to your SQLAlchemy database connection URL.
+When the backend starts, keep this terminal open. You can check it at:
 
-### 5. Start the backend
+- Health check: http://127.0.0.1:8000/health
+- API documentation: http://127.0.0.1:8000/docs
 
-Open a terminal at the project root.
+### 6. Start the frontend (Terminal 2)
 
-**Windows PowerShell:**
+In VS Code, open **Terminal → New Terminal** to create a second terminal. Make sure it starts at the project root.
 
+**Windows PowerShell**
 ```powershell
-cd backend
-$env:PORT = "8000"
-.\venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port $env:PORT
-```
-
-**macOS / Linux:**
-
-```bash
-cd backend
-PORT=8000 ../backend/venv/bin/python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
-```
-
-### 6. Start the frontend
-
-Open a second terminal at the project root:
-
-```bash
 cd frontend
+$env:VITE_API_PROXY_TARGET = "http://127.0.0.1:8000"
 npm run dev
 ```
 
-For local development, configure the Vite proxy target if your setup requires it:
-
-**Windows PowerShell:**
-
-```powershell
-$env:VITE_API_PROXY_TARGET = "http://127.0.0.1:8000"
-npm run dev -- --host 127.0.0.1
+**macOS / Linux**
+```bash
+cd frontend
+VITE_API_PROXY_TARGET=http://127.0.0.1:8000 npm run dev
 ```
 
-Open the local URL printed by Vite in your terminal.
+Vite prints a local URL in the terminal, usually http://localhost:5173 (it may choose another port, such as 5174, if 5173 is already in use). Open the exact **Local** URL shown by Vite in your browser.
+
+Keep both terminals running while using the app:
+- **Terminal 1** runs the FastAPI backend.
+- **Terminal 2** runs the Vite frontend.
+
+### 7. Stop the application
+
+Press `Ctrl + C` in each terminal to stop the frontend and backend servers.
+
+### First-run database
+
+By default, the backend creates/uses a local SQLite database. You do not need to install PostgreSQL to try the app. Each local clone has its own local database, so a fresh clone starts with an empty workspace.
 
 ## Environment configuration
 
@@ -207,9 +261,9 @@ The optional `backend/.env` file supports the following settings:
 | `CORS_ORIGINS` | Comma-separated frontend origins when frontend and backend are hosted separately. |
 | `PORT` | Port used by the backend. Hosting platforms may provide this automatically. |
 | `VITE_API_URL` | Frontend API base URL; defaults to the relative `/api` path. |
-| `VITE_API_PROXY_TARGET` | Optional backend origin used by the Vite development proxy. |
+| `VITE_API_PROXY_TARGET` | Backend origin used by the Vite development proxy. |
 
-Do not commit real credentials, database URLs, or other secrets. The repository's `backend/.env.example` is intended as a safe configuration template.
+An example configuration is available at `backend/.env.example`. Do not commit real credentials, database URLs, or other secrets.
 
 ## API overview
 
@@ -243,8 +297,7 @@ cd ..
 
 Run the backend unit tests from the project root:
 
-**Windows PowerShell:**
-
+**Windows PowerShell**
 ```powershell
 .\backend\venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py" -v
 ```
