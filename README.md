@@ -1,33 +1,167 @@
 # FinSight AI
 
-FinSight AI is a React/Vite dashboard backed by FastAPI. In production, FastAPI serves the compiled React app and the API from one service and port. Transactions use PostgreSQL when `DATABASE_URL` is set; otherwise the app uses SQLite.
+<p align="center">
+  <strong>Smarter finances. Clearer decisions.</strong><br/>
+  A personal finance dashboard for tracking transactions, managing monthly budgets, and turning financial activity into useful insights.
+</p>
 
-The welcome screen and Log out button manage a browser-local workspace session. The current backend does not provide user accounts, password verification, or server-side token authentication; the local session screen is not an account security boundary.
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI- Python-009688?logo=fastapi&logoColor=white" />
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" />
+  <img alt="Database" src="https://img.shields.io/badge/Database-PostgreSQL%20%7C%20SQLite-4169E1?logo=postgresql&logoColor=white" />
+</p>
 
-## Run locally for development
+FinSight AI is a full-stack personal finance management application built with **React, FastAPI, and SQLAlchemy**. It helps users record income and expenses, monitor their monthly budget, explore spending patterns, and view machine-learning-generated financial insights.
 
-1. Extract the project archive and open PowerShell in the `FinSight-AI` project folder.
-2. Install Python 3.12+ and Node.js 20.19+ or 22.12+.
-3. Create a virtual environment and install Python dependencies:
+---
 
-   ```powershell
-   py -3.12 -m venv backend\venv
-   .\backend\venv\Scripts\Activate.ps1
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
+## Table of contents
 
-4. Install the locked frontend dependencies:
+- [Features](#features)
+- [How the insights work](#how-the-insights-work)
+- [Technology stack](#technology-stack)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Environment configuration](#environment-configuration)
+- [API overview](#api-overview)
+- [Build and test](#build-and-test)
+- [Docker deployment](#docker-deployment)
+- [Deployment notes](#deployment-notes)
+- [Important limitations](#important-limitations)
+- [Future improvements](#future-improvements)
 
-   ```powershell
-   cd frontend
-   npm ci
-   cd ..
-   ```
+## Features
 
-5. (Optional) Copy `backend/.env.example` to `backend/.env` and set a database URL. With no `DATABASE_URL` or `DATA_DIR`, local SQLite stays at `backend/finsight.db`.
+### Personal finance dashboard
+- View recorded income, expenses, and calculated balance.
+- Review current-month income and spending.
+- Track budget usage and remaining monthly budget.
 
-Start FastAPI in one PowerShell window:
+### Transaction management
+- Add income and expense transactions.
+- Assign transactions to categories and add descriptions.
+- Browse, search, and filter recorded transactions.
+- Delete transactions when needed.
+- Request an automatic category suggestion from a transaction title and description.
+
+### Budget tracking
+- Set and update a monthly spending budget.
+- See how much of the budget has been used.
+- Monitor the remaining budget based on current-month expenses.
+
+### Analytics and machine-learning insights
+- Generate financial summaries from transaction history.
+- Estimate next month's expenses.
+- Identify unusual spending patterns.
+- View insights using the configured monthly budget.
+
+### Finance assistant
+- Ask questions about recorded spending, income, balance, budget, and savings.
+- Receive responses based on the financial information available in the application.
+
+## How the insights work
+
+The backend analytics endpoint runs a processing pipeline over the transactions stored in the database:
+
+1. **Preprocessing** – prepares transaction records for analysis.
+2. **Financial insights** – derives summaries using the transaction data and monthly budget.
+3. **Expense prediction** – estimates expenses for the next month.
+4. **Anomaly detection** – identifies potentially unusual expenses.
+
+Category suggestions are currently produced by a keyword-based categorization module. The in-app finance assistant currently uses rule-based responses based on recorded financial data; it is not a live LLM-powered chatbot.
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, Vite, JavaScript, Axios |
+| Backend | Python, FastAPI, Uvicorn |
+| Data access | SQLAlchemy, Pydantic |
+| Database | PostgreSQL or SQLite |
+| Data and ML | Pandas, NumPy, SciPy, scikit-learn |
+| Deployment | Docker |
+
+## Architecture
+
+The application is organized into three main parts:
+
+- **Frontend** – React interface for the dashboard, transactions, budget, analytics, and assistant views.
+- **Backend** – FastAPI application exposing transaction and analytics endpoints.
+- **ML modules** – preprocessing, category suggestions, expense prediction, anomaly detection, and financial insight generation.
+
+In production, the FastAPI service can serve the built React application and API from the same origin. The backend uses PostgreSQL when `DATABASE_URL` is configured; otherwise, it falls back to SQLite.
+
+## Getting started
+
+### Prerequisites
+
+Install the following:
+
+- Python 3.12 or later
+- Node.js 20.19+ or 22.12+
+- npm
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/harzz4/FinSight-AI.git
+cd FinSight-AI
+```
+
+### 2. Create and activate a Python virtual environment
+
+**Windows PowerShell:**
+
+```powershell
+py -3.12 -m venv backend\venv
+.\backend\venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+**macOS / Linux:**
+
+```bash
+python3.12 -m venv backend/venv
+source backend/venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 3. Install frontend dependencies
+
+```bash
+cd frontend
+npm ci
+cd ..
+```
+
+### 4. Configure the backend (optional)
+
+Copy the example environment file:
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+**macOS / Linux:**
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+You can leave the values blank to use the default local SQLite database. To use PostgreSQL, set `DATABASE_URL` to your SQLAlchemy database connection URL.
+
+### 5. Start the backend
+
+Open a terminal at the project root.
+
+**Windows PowerShell:**
 
 ```powershell
 cd backend
@@ -35,80 +169,139 @@ $env:PORT = "8000"
 .\venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port $env:PORT
 ```
 
-Start Vite in another window:
+**macOS / Linux:**
+
+```bash
+cd backend
+PORT=8000 ../backend/venv/bin/python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+### 6. Start the frontend
+
+Open a second terminal at the project root:
+
+```bash
+cd frontend
+npm run dev
+```
+
+For local development, configure the Vite proxy target if your setup requires it:
+
+**Windows PowerShell:**
 
 ```powershell
-cd frontend
 $env:VITE_API_PROXY_TARGET = "http://127.0.0.1:8000"
 npm run dev -- --host 127.0.0.1
 ```
 
-Open the Vite URL printed in the terminal. The dev proxy preserves `/api` and sends it to FastAPI. For a standalone frontend, set `VITE_API_URL` to the API base URL ending in `/api`, and set `CORS_ORIGINS` on the backend to the frontend origin.
+Open the local URL printed by Vite in your terminal.
 
-## Build and verify locally
+## Environment configuration
 
-From the project folder:
+The optional `backend/.env` file supports the following settings:
 
-```powershell
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | SQLAlchemy database URL. Leave blank to use SQLite. |
+| `DATA_DIR` | Directory used for the default SQLite database file. |
+| `CORS_ORIGINS` | Comma-separated frontend origins when frontend and backend are hosted separately. |
+| `PORT` | Port used by the backend. Hosting platforms may provide this automatically. |
+| `VITE_API_URL` | Frontend API base URL; defaults to the relative `/api` path. |
+| `VITE_API_PROXY_TARGET` | Optional backend origin used by the Vite development proxy. |
+
+Do not commit real credentials, database URLs, or other secrets. The repository's `backend/.env.example` is intended as a safe configuration template.
+
+## API overview
+
+The API is served under the `/api` prefix.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/transactions/` | List transactions |
+| `POST` | `/api/transactions/` | Create a transaction |
+| `GET` | `/api/transactions/summary` | Get income, expenses, and balance |
+| `DELETE` | `/api/transactions/{transaction_id}` | Delete a transaction |
+| `POST` | `/api/analytics/suggest-category` | Suggest a transaction category |
+| `GET` | `/api/analytics/ml-insights` | Generate financial and ML insights |
+
+Useful service endpoints:
+
+- Interactive API documentation: `/docs`
+- Health check: `/health`
+
+## Build and test
+
+Run the frontend checks:
+
+```bash
 cd frontend
 npm ci
 npm run lint
 npm run build
 cd ..
+```
+
+Run the backend unit tests from the project root:
+
+**Windows PowerShell:**
+
+```powershell
 .\backend\venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py" -v
 ```
 
-The Vite build writes `frontend/dist/`. To run the production-style server locally after building, launch Uvicorn from `backend/`:
+The frontend production build is generated in `frontend/dist/`.
 
-```powershell
-cd backend
-$env:PORT = "8000"
-$env:DATA_DIR = (Resolve-Path .).Path
-.\venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port $env:PORT
+## Docker deployment
+
+Build the application image from the repository root:
+
+```bash
+docker build -t finsight-ai .
 ```
 
-The app is at `http://127.0.0.1:8000/`, API routes start at `/api/`, Swagger is at `/docs`, and the database health check is at `/health`.
+Create a persistent volume and run the container:
 
-## Deploy with Docker
-
-The root `Dockerfile` installs frontend dependencies, builds Vite, installs Python dependencies, and copies `frontend/dist/` into the FastAPI image. The container binds to `0.0.0.0` and reads the hosting platform's `PORT` variable.
-
-Build and run locally:
-
-```powershell
-docker build -t finsight-ai .
+```bash
 docker volume create finsight-data
 docker run --rm -p 8000:8000 -e PORT=8000 -v finsight-data:/data finsight-ai
 ```
 
-The container uses `/data` for its default SQLite database. A named Docker volume keeps that file across container restarts. In hosted environments, use managed PostgreSQL or attach a persistent disk and set `DATA_DIR` to its mount path.
+The container uses `/data` for its default SQLite database. A named volume keeps the database file across container restarts. For a hosted deployment, PostgreSQL or a persistent disk is recommended.
 
-## Deploy on Render
+## Deployment notes
 
-1. Push this repository to GitHub and create a Render **Web Service** connected to it.
-2. Choose the Docker runtime and use the repository root as the build context. Render will use the root `Dockerfile`.
-3. Create a PostgreSQL database in Render. In the web service environment, set `DATABASE_URL` to the database's **internal** connection string. Keep `CORS_ORIGINS` empty for the unified service; the frontend and API share the same origin. Do not commit database credentials.
-4. Set the health check path to `/health`. Render provides `PORT`; the container command binds FastAPI to `0.0.0.0:$PORT`.
-5. Deploy. Open the service URL to load the dashboard, `/docs` for Swagger, and `/health` to confirm the database connection.
+The repository includes a root Dockerfile suitable for deployment platforms that support Docker-based services.
 
-To use SQLite instead of PostgreSQL, attach a persistent disk to the web service, set `DATA_DIR` to the disk mount path (for example `/var/data`), and leave `DATABASE_URL` blank. SQLite on the container's default ephemeral filesystem will be lost when the instance is replaced.
+For a production deployment:
 
-## Deploy on Railway
+1. Connect the GitHub repository to your hosting provider.
+2. Select the Docker runtime and use the repository root as the build context.
+3. Configure a PostgreSQL database and set `DATABASE_URL`, or attach persistent storage if using SQLite.
+4. Configure the service to use the platform-provided `PORT`.
+5. Set the health-check path to `/health`.
+6. After deployment, verify the dashboard, `/docs`, and `/health` endpoints.
 
-1. Create a Railway project from this GitHub repository; select the root Dockerfile for the service.
-2. Add a PostgreSQL service and set the app service's `DATABASE_URL` to Railway's PostgreSQL connection reference.
-3. Leave `CORS_ORIGINS` empty for the single-origin app. Railway provides `PORT`; the Dockerfile binds to it.
-4. Deploy and verify `/`, `/docs`, and `/health` on the generated domain.
+For a unified frontend/backend deployment, the frontend and API share the same origin. If they are hosted separately, configure `CORS_ORIGINS` and `VITE_API_URL` appropriately.
 
-## Environment variables
+## Important limitations
 
-| Variable | Purpose |
-| --- | --- |
-| `PORT` | HTTP port supplied by the host; defaults to `8000` for local/container runs. |
-| `DATABASE_URL` | SQLAlchemy connection URL. Blank uses SQLite in `DATA_DIR/finsight.db`. |
-| `DATA_DIR` | Directory for the default SQLite file. Defaults to `backend/` locally and `/data` in Docker. |
-| `CORS_ORIGINS` | Optional comma-separated frontend origins when the UI is hosted separately. Same-origin production needs none. |
-| `VITE_API_URL` | Frontend build-time API base URL. Defaults to relative `/api` for unified hosting. |
-| `VITE_API_PROXY_TARGET` | Optional Vite development proxy target, e.g. the local FastAPI origin. |
+- The current welcome screen and logout flow use browser-local session state. They do not provide server-side user accounts, password verification, or token-based authentication.
+- The finance assistant uses rule-based responses rather than a connected generative-AI service.
+- Category suggestions are keyword-based.
+- This project is intended for learning and demonstration. It is not a substitute for professional financial advice or a production banking system.
 
-`backend/.env.example` contains only blank, safe configuration values. The API smoke tests use a temporary SQLite database and do not alter the normal transaction database.
+## Future improvements
+
+Potential next steps for the project include:
+
+- Secure user registration and authentication.
+- Multi-user data isolation and account management.
+- More detailed financial visualizations and downloadable reports.
+- Expanded model evaluation and explainability for predictions and anomaly detection.
+- Integration with a hosted generative-AI assistant, with appropriate privacy and security controls.
+
+---
+
+<p align="center">
+  Built to make everyday financial activity easier to understand.
+</p>
